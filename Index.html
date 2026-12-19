@@ -1,0 +1,92 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zubair AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b0e14;color:#fff;font-family:Arial,sans-serif}
+header{padding:18px;background:#111722;border-bottom:1px solid #293244;display:flex;align-items:center;gap:12px}
+.logo{background:#2563eb;border-radius:12px;padding:10px;font-size:22px}
+header h2{margin:0;font-size:21px}
+.status{margin-left:auto;color:#4ade80;font-size:12px}
+main{max-width:750px;margin:30px auto;padding:15px}
+.welcome{text-align:center;margin:65px 0 35px}
+.welcome h1{font-size:35px;margin-bottom:10px}
+.welcome p{color:#aab3c5}
+#chat{display:flex;flex-direction:column;gap:15px;margin-bottom:20px}
+.msg{padding:14px 17px;border-radius:15px;max-width:90%;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.user{background:#2459cf;align-self:flex-end}
+.bot{background:#192231;align-self:flex-start}
+form{display:flex;gap:9px;background:#151c28;padding:10px;border:1px solid #344158;border-radius:16px}
+input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:white;font-size:16px;padding:10px}
+button{border:0;background:#2563eb;color:white;padding:13px 19px;border-radius:11px;font-size:16px;cursor:pointer}
+button:disabled{opacity:.5}
+.note{text-align:center;color:#8994a7;font-size:12px;margin-top:15px}
+footer{text-align:center;color:#8490a3;font-size:12px;margin-top:35px}
+@media(max-width:500px){.welcome h1{font-size:29px}main{margin:10px auto}}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">🤖</div>
+<h2>Zubair AI</h2>
+<span class="status">● Online</span>
+</header>
+<main>
+<section class="welcome" id="welcome">
+<h1>Welcome to Zubair AI</h1>
+<p>Your AI assistant. Ask anything!</p>
+</section>
+<div id="chat"></div>
+<form id="form">
+<input id="message" placeholder="Ask Zubair AI anything..." autocomplete="off" required>
+<button id="send">Send ↑</button>
+</form>
+<p class="note">Powered by NVIDIA Nemotron AI</p>
+<footer>Made with ❤️ by Kalas Zubair</footer>
+</main>
+<script>
+const form=document.getElementById('form');
+const input=document.getElementById('message');
+const chat=document.getElementById('chat');
+const send=document.getElementById('send');
+
+function addMessage(text,type){
+ const div=document.createElement('div');
+ div.className='msg '+type;
+ div.textContent=text;
+ chat.appendChild(div);
+ window.scrollTo(0,document.body.scrollHeight);
+ return div;
+}
+
+form.addEventListener('submit',async(e)=>{
+ e.preventDefault();
+ const text=input.value.trim();
+ if(!text)return;
+ document.getElementById('welcome').style.display='none';
+ addMessage(text,'user');
+ input.value='';
+ send.disabled=true;
+ const reply=addMessage('Thinking...','bot');
+ try{
+  const response=await fetch('/api/chat',{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({message:text})
+  });
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.error||'Server error');
+  reply.textContent=data.reply||'No response received.';
+ }catch(error){
+  reply.textContent='Connection error: '+error.message;
+ }
+ send.disabled=false;
+ input.focus();
+});
+</script>
+</body>
+</html>
