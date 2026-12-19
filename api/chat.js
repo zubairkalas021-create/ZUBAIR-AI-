@@ -32,7 +32,7 @@ export default async function handler(req, res) {
             }
           ],
           temperature: 0.6,
-          max_tokens: 1024
+          max_tokens: 4096
         })
       }
     );
